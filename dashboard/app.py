@@ -205,12 +205,15 @@ section[data-testid="stSidebar"] [class*="st-key-nav_"] button[data-testid="stBa
 .kpi .badge {{width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
   background: var(--badge, rgba(79,140,255,0.14)); border: 1px solid rgba(255,255,255,0.06);}}
 .kpi .label {{color: #c3cee8; font-size: 0.7rem; line-height: 1.3; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em;}}
-.kpi .mid {{display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 14px;}}
+.kpi .mid {{display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px 10px; margin-top: 14px;}}
+.kpi .viz svg {{max-width: 100%;}}
 .kpi .value {{font-family: 'Space Grotesk', 'Inter', sans-serif; color: #ffffff; font-size: clamp(1.5rem, 2.1vw, 2.15rem); font-weight: 600;
   letter-spacing: -0.03em; line-height: 1.05; white-space: nowrap;}}
-.kpi .viz {{position: relative; z-index: 1; margin-bottom: -2px;}}
+.kpi .value.text {{font-size: clamp(1.1rem, 1.45vw, 1.45rem); white-space: normal; line-height: 1.2;}}
+
+.kpi .viz {{position: relative; z-index: 1; margin-bottom: -2px; flex: 0 1 120px; min-width: 70px;}}
 .kpi .sub {{color: {INK_2}; font-size: 0.78rem; margin-top: 10px; line-height: 1.45; position: relative; z-index: 1;}}
-.meter {{width: 120px; height: 6px; border-radius: 6px; background: rgba(148,163,200,0.14); overflow: hidden; margin-bottom: 10px;}}
+.meter {{width: 100%; max-width: 120px; height: 6px; border-radius: 6px; background: rgba(148,163,200,0.14); overflow: hidden; margin-bottom: 10px;}}
 .meter > div {{height: 100%; border-radius: 6px;}}
 
 /* ---------- segment tiles ---------- */
@@ -280,7 +283,7 @@ st.markdown("""
 def kpi(col, label, value, sub='', ico='spark', accent=BLUE, viz=''):
     col.markdown(f'<div class="kpi" style="--accent:{accent};--glow:{rgba(accent, 0.20)};--badge:{rgba(accent, 0.16)}">'
                  f'<div class="top"><div class="badge">{icon(ico, accent, 17)}</div><div class="label">{label}</div></div>'
-                 f'<div class="mid"><div class="value">{value}</div><div class="viz">{viz}</div></div>'
+                 f'<div class="mid"><div class="value{" text" if len(str(value)) > 8 and not str(value)[:1].isdigit() and not str(value).startswith("£") else ""}" title="{value}">{value}</div><div class="viz">{viz}</div></div>'
                  f'<div class="sub">{sub}</div></div>', unsafe_allow_html=True)
 
 
@@ -609,10 +612,12 @@ if page == 'Customer lookup':
     order = cust.sort_values('margin_at_risk', ascending=False).index
     cid = st.selectbox('Customer ID (sorted by margin at risk)', order)
     r = cust.loc[cid]
-    c1, c2, c3, c4, c5 = st.columns(5)
+    c1, c2, c3 = st.columns(3)
     kpi(c1, 'Segment', r['segment'], SEG_ACTION[r['segment']], 'person', SEG_COLOR[r['segment']])
     kpi(c2, 'P(churn)', f"{r['churn_prob']:.2f}", 'logistic model, out-of-fold', 'trend', ORANGE, meter(r['churn_prob'], ORANGE))
     kpi(c3, 'P(alive)', f"{r['p_alive']:.2f}", 'BG/NBD', 'heart', AQUA, meter(r['p_alive'], AQUA))
+    st.write('')
+    c4, c5 = st.columns(2)
     kpi(c4, '12-month CLV', gbp(r['clv_12m']), f"margin at risk {gbp(r['margin_at_risk'])}", 'coins', BLUE)
     kpi(c5, 'Outcome', 'churned' if r['churn'] == 1 else 'stayed', 'observed in the 90-day holdout', 'flag', VIOLET)
 
