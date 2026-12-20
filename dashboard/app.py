@@ -454,7 +454,7 @@ if page == 'Churn risk':
     models = pd.DataFrame({
         'model': ['Logistic regression + tenure spline (chosen)', 'LightGBM', 'XGBoost', 'Logistic regression (linear)'],
         'ROC-AUC, repeated CV (5×5)': [0.778, 0.774, 0.773, 0.770],
-        'difference vs chosen (corrected t-test)': ['—', 'p = 0.29', 'p = 0.14', 'p < 0.0001'],
+        'difference vs chosen (corrected t-test)': ['—', 'p = 0.29', 'p = 0.16', 'p < 0.0001'],
     })
     st.dataframe(models, hide_index=True, width='stretch',
                  column_config={'ROC-AUC, repeated CV (5×5)': st.column_config.NumberColumn(format='%.3f')})

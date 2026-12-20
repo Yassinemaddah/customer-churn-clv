@@ -14,7 +14,7 @@ End-to-end analysis of two years of real transactions (UCI *Online Retail II*, a
 |---|---|
 | Data | 1,067,371 raw rows → 776,577 clean sales lines, 5,852 customers |
 | Churn definition | no purchase in the 90 days after the cutoff (10 Sep 2011) · 4,301 active customers · churn rate **49.2%** |
-| Best churn model | logistic regression with a tenure spline · test AUC **0.769** [0.738 – 0.800] · Brier 0.191 |
+| Best churn model | logistic regression with a tenure spline · test AUC **0.769** [0.738 – 0.800] · Brier 0.195 (CV 0.191) |
 | Gradient boosting | XGBoost 0.773, LightGBM 0.774 (CV AUC): no significant gain over the logit (corrected resampled t-test) |
 | Customer value | 12-month margin CLV **£1.91M**, of which **£406k (21.2%) at risk** |
 | Targeting | CLV rule contacts 3,691 customers for an expected net gain of **£39,171** · with 250 contacts it earns **+49%** vs the churn-model rule and **11×** a churn-probability-only ranking |
@@ -67,8 +67,8 @@ Train / test split 3,440 / 861, stratified. A tenure spline improves the logit (
 
 | Check | Result |
 |---|---|
-| Test AUC | 0.769 [0.738 – 0.800] · DeLong test logit vs XGBoost: p = 0.23 |
-| Calibration | Brier 0.191, deciles on the diagonal |
+| Test AUC | 0.769 [0.738 – 0.800] · XGBoost 0.780 on the same test set, DeLong test: p = 0.089 (not significant at 5%) |
+| Calibration | Brier 0.195 on the test set (0.191 in CV), deciles on the diagonal |
 | Out-of-time (model trained on the June cohort, scored on September) | AUC 0.769 |
 | Decision rule | expected-value threshold: +£11,009 vs −£2,677 with a 0.5 threshold |
 
